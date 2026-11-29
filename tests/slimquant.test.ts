@@ -3600,8 +3600,8 @@ test('v17: safeFetchHttps skips live DNS when fetchImpl is injected, CLI --bars-
   }
 });
 
-test('v18: Round 3 polish — scan --bars-file offline-only guard, score --resolve --bars-file & fetchErrors, clean no-trade laws, v1.0.1', async () => {
-  assert.equal(SLIMQUANT_VERSION, '1.0.1');
+test('v18: Round 3 polish — scan --bars-file offline-only guard, score --resolve --bars-file & fetchErrors, clean no-trade laws, v1.0.2', async () => {
+  assert.equal(SLIMQUANT_VERSION, '1.0.2');
   const dir = mkdtempSync(join(tmpdir(), 'sq-v18-'));
   try {
     const nowMs = Date.UTC(2026, 4, 15, 16, 0, 0);

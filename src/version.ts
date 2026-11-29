@@ -16,7 +16,7 @@ function resolvePackageVersion(): string {
       // Try next candidate path
     }
   }
-  return '1.0.1';
+  return '1.0.2';
 }
 
 export const SLIMQUANT_VERSION = resolvePackageVersion();

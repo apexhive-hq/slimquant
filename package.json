@@ -1,6 +1,6 @@
 {
   "name": "slimquant",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "mcpName": "io.github.apexhive-hq/slimquant",
   "description": "Deterministic quantitative risk, purged walk-forward backtest, Brier calibration, Pine Script, and MCP research desk CLI.",
   "license": "MIT",
@@ -23,6 +23,7 @@
   },
   "files": [
     "dist/src",
+    "examples",
     "README.md",
     "LICENSE"
   ],

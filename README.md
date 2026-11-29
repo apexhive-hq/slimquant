@@ -1,76 +1,79 @@
 # slimquant
 
+[![CI](https://github.com/apexhive-hq/slimquant/actions/workflows/ci.yml/badge.svg)](https://github.com/apexhive-hq/slimquant/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/slimquant.svg)](https://www.npmjs.com/package/slimquant)
+
 Deterministic quantitative risk gate, purged walk-forward backtester, Brier calibration ledger, TradingView Pine Script v6 exporter, and native Model Context Protocol (`stdio`) server in a single `Node.js >= 22.13.0` package.
 
-`slimquant` runs offline with deterministic market & risk checks by default (`provider: "offline"`), audits arbitrary trade proposals from external AI agents (`audit_proposal` / `slimquant audit`), or pairs a compact BM25-indexed `VerifiedFactPack` with a single structured reasoning pass (`gemini`, `openai`, or `anthropic`) behind 20 fail-closed risk laws.
+> Non-advisory quantitative research & risk-gate software. `slimquant` never connects to broker execution APIs or places live orders.
+
+`slimquant` runs offline with deterministic market & risk checks by default (`provider: "offline"`), audits arbitrary trade proposals from external AI agents (`audit_proposal` / `slimquant audit`), or pairs a compact BM25-indexed `VerifiedFactPack` with a single opt-in LLM pass (`SLIMQUANT_ALLOW_ONLINE_LLM=1` + `gemini`, `openai`, or `anthropic`) behind 20 fail-closed risk laws.
 
 ## Requirements
 
 - **Node.js `>= 22.13.0`** (uses built-in `node:sqlite` and unproxied `node:https` requests; zero Python or C++ native addons required).
   > Note for MCP `stdio` clients on Node 22: `node:sqlite` may print an `ExperimentalWarning` on `stderr`; Node 24+ runs without warnings, or set `NODE_NO_WARNINGS=1` in MCP client env on Node 22.
-- Optional LLM API key (`GEMINI_API_KEY`, `OPENAI_API_KEY`, or `ANTHROPIC_API_KEY`) only when requesting an online provider.
+- Optional LLM API key (`GEMINI_API_KEY`, `OPENAI_API_KEY`, or `ANTHROPIC_API_KEY`) and `SLIMQUANT_ALLOW_ONLINE_LLM=1` only when explicitly enabling an online provider.
+
+## Install & Quick Start (npm / npx)
+
+Run directly via `npx` or install globally (zero API keys required, offline-safe by default):
+
+```bash
+npx -y slimquant --version
+npx -y slimquant doctor
+npx -y slimquant benchmark --json
+
+# Or install globally:
+npm install -g slimquant
+slimquant doctor
+```
+
+Run offline with the bundled sample OHLCV fixtures (`examples/sample-bars.json` array or `examples/watchlist-bars.json` symbol map; CLI defaults to read-only unless `--persist` is passed):
+
+```bash
+# If running from source (or use `slimquant` when installed globally):
+node dist/src/cli.js analyze AAPL --bars-file ./examples/sample-bars.json --json
+node dist/src/cli.js scan AAPL,MSFT --bars-file ./examples/watchlist-bars.json --json
+node dist/src/cli.js score --resolve --bars-file ./examples/watchlist-bars.json --json
+node dist/src/cli.js pine AAPL --bars-file ./examples/sample-bars.json --out aapl_audit.pine
+```
+
+Audit an external agent's trade proposal against offline `--bars-file` (or live) market checks and all 20 deterministic laws:
+
+```bash
+node dist/src/cli.js audit AAPL --bars-file ./examples/sample-bars.json --decision long --entry 240 --stop 230 --target 260 --pwin 0.56 --thesis "Institutional accumulation above rising 50-day mean." --edge "Vol-adjusted breakout after compression." --other-side "Profit taking from prior quarter range sellers." --invalidation "Daily close below 230."
+```
 
 ## Build & Run From Source
 
 ```bash
+git clone https://github.com/apexhive-hq/slimquant.git
+cd slimquant
 pnpm install --ignore-scripts
 pnpm run build:prod
 node dist/src/cli.js doctor
 node dist/src/cli.js --help
 ```
 
-If linked locally (`pnpm link --global`), you may invoke `slimquant` directly instead of `node dist/src/cli.js`.
-
-## Quick Start
-
-Analyze an equity, crypto pair, or futures contract completely offline using `--bars-file` (zero network egress; CLI defaults to read-only unless `--persist` is passed), or fetch live daily bars when outbound DNS/HTTPS is available:
+### Live Market & Opt-In LLM Examples (Requires Outbound DNS/HTTPS)
 
 ```bash
-node dist/src/cli.js analyze AAPL --bars-file ./bars.json --json
-node dist/src/cli.js scan AAPL,MSFT --bars-file ./watchlist-bars.json --json
-node dist/src/cli.js score --resolve --bars-file ./watchlist-bars.json --json
-node dist/src/cli.js pine AAPL --bars-file ./bars.json --out aapl_audit.pine
-
-# Live market fetch examples (requires outbound DNS/HTTPS access to Binance/Yahoo):
+# Live daily bars from Yahoo Finance / Binance public APIs:
 node dist/src/cli.js analyze AAPL --capital 100000
 node dist/src/cli.js analyze MES --capital 100000 --pine
-```
-
-Audit an external agent's trade proposal against live (or `--bars-file`) market checks and all 20 deterministic laws:
-
-```bash
-node dist/src/cli.js audit AAPL --decision long --entry 220 --stop 212 --target 236 --pwin 0.56 --thesis "Institutional accumulation above rising 50-day mean." --edge "Vol-adjusted breakout after compression." --other-side "Profit taking from prior quarter range sellers." --invalidation "Daily close below 212."
-```
-
-Run a multi-symbol watchlist scan (deterministic purged walk-forward pre-gating filters flat or weak setups before invoking any configured online LLM; pass `--persist` to write decisions to the SQLite ledger):
-
-```bash
 node dist/src/cli.js scan AAPL,MSFT,BTCUSDT,MES
-```
 
-Run with an optional single-pass LLM analyst:
-
-```bash
+# Opt-in single-pass online LLM synthesis (requires explicit SLIMQUANT_ALLOW_ONLINE_LLM=1):
+export SLIMQUANT_ALLOW_ONLINE_LLM=1
 export GEMINI_API_KEY="..."
-node dist/src/cli.js analyze AAPL --provider gemini --capital 100000
+node dist/src/cli.js analyze AAPL --provider gemini --bars-file ./examples/sample-bars.json
 ```
 
-Export TradingView Pine Script v6 overlay directly:
+Inspect ledger hash-chain integrity and Brier calibration (live or `--bars-file`):
 
 ```bash
-node dist/src/cli.js pine BTCUSDT --out btc_audit.pine
-```
-
-Inspect ledger hash-chain integrity and Brier calibration (or resolve filled verdicts):
-
-```bash
-node dist/src/cli.js score --resolve
-```
-
-Run built-in deterministic benchmark:
-
-```bash
-node dist/src/cli.js benchmark
+node dist/src/cli.js score --resolve --bars-file ./examples/watchlist-bars.json
 ```
 
 ## Architecture
@@ -137,14 +140,15 @@ Example MCP client configuration:
 ```
 
 Exposed MCP tools:
-- `analyze_asset`
-- `audit_proposal`
-- `scan_watchlist`
-- `export_pine`
-- `ledger_score`
+- `analyze_asset` (supports optional `bars` array)
+- `audit_proposal` (supports optional `bars` array)
+- `scan_watchlist` (supports optional `bars` symbol map `{ "SYM": [bars] }`)
+- `export_pine` (supports optional `bars` array)
+- `ledger_score` (supports optional `bars` symbol map on `resolveOpen: true`, returns `fetchErrors` and `ok`)
 
 ---
 
 Non-advisory quantitative research software. Outputs are analytical diagnostics, not personalized financial advice.
 
-License: MIT
+- Security & Contact: `apexhive.hq@proton.me` · See [`SECURITY.md`](./SECURITY.md) & [`CHANGELOG.md`](./CHANGELOG.md)
+- License: MIT
