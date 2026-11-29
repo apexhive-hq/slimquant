@@ -1,0 +1,72 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.apexhive-hq/slimquant",
+  "title": "slimquant",
+  "description": "Deterministic quant risk gate, purged walk-forward backtest, and audit ledger MCP server.",
+  "repository": {
+    "url": "https://github.com/apexhive-hq/slimquant",
+    "source": "github"
+  },
+  "version": "1.0.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "slimquant",
+      "version": "1.0.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "serve"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "SLIMQUANT_DATA_DIR",
+          "description": "Directory for SQLite audit ledger and append-only JSONL hash chain (defaults to ~/.slimquant).",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "SLIMQUANT_ALLOW_ONLINE_LLM",
+          "description": "Opt-in online LLM flag: set to 1 to enable billed LLM providers (disabled fail-closed by default).",
+          "default": "0",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "SLIMQUANT_KILL_FILE",
+          "description": "Optional explicit file path that halts all signals fail-closed while present.",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "GEMINI_API_KEY",
+          "description": "Optional API key when requesting provider='gemini'.",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "OPENAI_API_KEY",
+          "description": "Optional API key when requesting provider='openai'.",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "ANTHROPIC_API_KEY",
+          "description": "Optional API key when requesting provider='anthropic'.",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+reports/
+.env
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.jsonl
+KILL
+.DS_Store
